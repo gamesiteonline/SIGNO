@@ -83,6 +83,12 @@ const Game: React.FC = () => {
 
     engine.onDeath = () => audioRef.current?.playDeath();
     engine.onCollectible = () => audioRef.current?.playCollect();
+    
+    // Connect player audio
+    if (engine.player) {
+      engine.player.onJump = () => audioRef.current?.playJump();
+      engine.player.onLand = () => audioRef.current?.playLand();
+    }
 
     engine.start();
     engine.loadImage('/assets/title-art.jpg');

@@ -131,7 +131,14 @@ export class GameEngine {
       await this.loadImage(levelData.background);
     }
 
+    // Preserve callbacks
+    const oldOnJump = this.player?.onJump;
+    const oldOnLand = this.player?.onLand;
+
     this.player = new Player(levelData.playerStart.x, levelData.playerStart.y);
+    if (oldOnJump) this.player.onJump = oldOnJump;
+    if (oldOnLand) this.player.onLand = oldOnLand;
+
     if (!this.playerImage) {
       this.playerImage = await this.loadImageToElement('/assets/player-idle.png');
     }

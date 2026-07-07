@@ -32,6 +32,10 @@ export class Player {
   private lastGrounded: boolean = true;
   private landingAnim: number = 0;
 
+  // Audio Callbacks
+  onJump?: () => void;
+  onLand?: () => void;
+
   // Respawn
   respawnPos: Vector2;
 
@@ -57,6 +61,7 @@ export class Player {
     // Detect landing for weight effect
     if (this.grounded && !this.lastGrounded) {
       this.landingAnim = 0.15; // Brief landing "squash"
+      this.onLand?.();
     }
     this.lastGrounded = this.grounded;
     if (this.landingAnim > 0) this.landingAnim -= dt;
@@ -83,6 +88,7 @@ export class Player {
     if (input.jump && this.grounded) {
       this.vel.y = PHYSICS.PLAYER_JUMP;
       this.grounded = false;
+      this.onJump?.();
     }
 
     // Variable jump height (improved for gestures)

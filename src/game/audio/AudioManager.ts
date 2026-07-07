@@ -63,17 +63,15 @@ export class AudioManager {
   }
 
   playJump(): void {
-    // Keep procedural jump for immediate feedback or use a short clip if available
-    // For now, let's keep the procedural SFX as they are snappy, or I could use a Limbo sound
-    this.playSoundProcedural('jump');
+    this.playSound('/assets/sfx-jump.wav', 0.5);
   }
 
   playLand(): void {
-    this.playSoundProcedural('land');
+    this.playSound('/assets/sfx-land.wav', 0.6);
   }
 
   playDeath(): void {
-    this.playSound('/audio/death.mp3', 0.8);
+    this.playSound('/assets/sfx-death.wav', 0.8);
   }
 
   playCollect(): void {
@@ -166,11 +164,8 @@ export class AudioManager {
     this.stopAmbient();
     this.currentTheme = theme;
 
-    let audioUrl = '/audio/title.mp3';
-    if (theme === 'forest') audioUrl = '/audio/forest.mp3';
-    else if (theme === 'cave') audioUrl = '/audio/cave.mp3';
-    else if (theme === 'industrial' || theme === 'factory') audioUrl = '/audio/factory.mp3';
-    else if (theme === 'graveyard' || theme === 'void') audioUrl = '/audio/forest.mp3';
+    // Use the professional LIMBO-style ambient track for all levels
+    let audioUrl = '/assets/ambient-horror.mp3';
 
     try {
       const buffer = await this.loadAudio(audioUrl);
