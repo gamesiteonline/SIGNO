@@ -7,8 +7,27 @@ export class ParticleSystem {
   particles: Particle[] = [];
   maxParticles: number = 500;
 
-  setupForLevel(_level: LevelData): void {
+  setupForLevel(level: LevelData): void {
     this.particles = [];
+    // Pre-populate with some ambient dust
+    for (let i = 0; i < 50; i++) {
+      this.emitAmbientDust(level);
+    }
+  }
+
+  private emitAmbientDust(level: LevelData): void {
+    this.emit({
+      x: Math.random() * level.width,
+      y: Math.random() * level.height,
+      vx: (Math.random() - 0.5) * 10,
+      vy: (Math.random() - 0.5) * 10,
+      life: 5 + Math.random() * 10,
+      maxLife: 15,
+      size: 0.5 + Math.random() * 1.5,
+      color: 'rgba(255, 255, 255, 0.2)',
+      alpha: 0.1,
+      type: 'dust'
+    });
   }
 
   emit(particle: Particle): void {
@@ -36,7 +55,12 @@ export class ParticleSystem {
     }
   }
 
-  update(dt: number): void {
+  update(dt: number, level?: LevelData): void {
+    // Occasionally emit ambient dust
+    if (level && Math.random() < 0.1) {
+      this.emitAmbientDust(level);
+    }
+
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;

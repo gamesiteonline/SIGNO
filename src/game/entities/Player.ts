@@ -264,14 +264,15 @@ export class Player {
       ctx.arc(eyeX2, y + 11, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Eye glow halo
+      // Eye glow halo - Enhanced for more "soul"
       const drawHalo = (ex: number) => {
-        const halo = ctx.createRadialGradient(ex, y + 11, 0, ex, y + 11, 10);
-        halo.addColorStop(0, `rgba(255, 255, 255, ${this.eyeGlow * 0.3})`);
+        const halo = ctx.createRadialGradient(ex, y + 11, 0, ex, y + 11, 15);
+        halo.addColorStop(0, `rgba(255, 255, 255, ${this.eyeGlow * 0.4})`);
+        halo.addColorStop(0.3, `rgba(255, 255, 255, ${this.eyeGlow * 0.1})`);
         halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(ex, y + 11, 10, 0, Math.PI * 2);
+        ctx.arc(ex, y + 11, 15, 0, Math.PI * 2);
         ctx.fill();
       };
       drawHalo(eyeX1);

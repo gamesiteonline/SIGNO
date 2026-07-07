@@ -5,9 +5,9 @@ import type { LightSource, LevelData } from '../engine/Types';
 
 export class LightingEngine {
   lights: LightSource[] = [];
-  ambientLight: number = 0.15;
-  fogColor: string = '#050505';
-  fogDensity: number = 0.3;
+  ambientLight: number = 0.12;
+  fogColor: string = '#020202';
+  fogDensity: number = 0.4;
   lightCanvas: HTMLCanvasElement | null = null;
   lightCtx: CanvasRenderingContext2D | null = null;
 
@@ -206,8 +206,16 @@ export class LightingEngine {
 
     // Draw the lighting overlay
     ctx.save();
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = 0.95;
     ctx.drawImage(this.lightCanvas, 0, 0);
+    ctx.restore();
+
+    // Add filmic bloom effect
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.15;
+    ctx.filter = 'blur(20px) contrast(150%)';
+    ctx.drawImage(ctx.canvas, 0, 0);
     ctx.restore();
 
     // Render colored light tints

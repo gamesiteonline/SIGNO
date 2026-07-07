@@ -86,11 +86,11 @@ export class GameEngine {
     if (!this.filmGrainCtx) return;
     const imgData = this.filmGrainCtx.createImageData(256, 256);
     for (let i = 0; i < imgData.data.length; i += 4) {
-      const v = Math.random() * 40;
+      const v = Math.random() * 60; // More intense grain
       imgData.data[i] = v;
       imgData.data[i + 1] = v;
       imgData.data[i + 2] = v;
-      imgData.data[i + 3] = 15;
+      imgData.data[i + 3] = 25; // Higher opacity
     }
     this.filmGrainCtx.putImageData(imgData, 0, 0);
   }
@@ -197,7 +197,7 @@ export class GameEngine {
     this.updatePuzzles(dt);
     this.checkExit();
     this.updateCamera(dt);
-    this.particles.update(dt);
+    this.particles.update(dt, this.currentLevelData || undefined);
     this.lighting.update(dt, this.player.pos);
 
     if (this.player.isDead) {
@@ -298,9 +298,33 @@ export class GameEngine {
   }
 
   renderPlatforms(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = '#050505';
     for (const p of this.platforms) {
+      // Create textured look for platforms
+      const gradient = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+      gradient.addColorStop(0, '#0a0a0a');
+      gradient.addColorStop(0.5, '#050505');
+      gradient.addColorStop(1, '#020202');
+      
+      ctx.fillStyle = gradient;
       ctx.fillRect(p.x, p.y, p.w, p.h);
+
+      // Add edge highlights for more depth than LIMBO
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+      
+      // Add subtle noise texture to platforms
+      ctx.save();
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = 0.05;
+      if (this.filmGrainCanvas) {
+        const pattern = ctx.createPattern(this.filmGrainCanvas, 'repeat');
+        if (pattern) {
+          ctx.fillStyle = pattern;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+        }
+      }
+      ctx.restore();
     }
   }
 

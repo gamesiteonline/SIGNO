@@ -158,6 +158,9 @@ const Game: React.FC = () => {
   return (
     <div className="relative w-full h-screen bg-black overflow-hidden select-none font-sans">
       {screen === 'splash' && <SplashScreen />}
+      
+      <div className="grain-overlay" />
+      <div className="fog-layer" />
 
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
@@ -184,7 +187,7 @@ const Game: React.FC = () => {
           </div>
 
           <div className="absolute bottom-8 text-white/10 text-[10px] tracking-[0.4em]">
-            DEVELOPED BY FAHAD MOHAMED • GAME SITE ONLINE
+            DEVELOPED BY FAHAD MALIBICHE • FAHAD GAME SITE ONLINE
           </div>
         </div>
       )}
@@ -231,26 +234,55 @@ const Game: React.FC = () => {
 
       {/* Credits Modal */}
       {showCredits && (
-        <div className="absolute inset-0 z-50 bg-black/95 flex items-center justify-center p-4" onClick={() => setShowCredits(false)}>
-          <div className="w-full max-w-md text-center" onClick={e => e.stopPropagation()}>
-            <Info className="mx-auto mb-6 text-white/40" size={32} />
-            <h2 className="text-white text-3xl tracking-[0.4em] mb-12">DEVELOPER CREDITS</h2>
-            <div className="space-y-8 mb-16">
-              <div>
-                <p className="text-white/20 text-[10px] tracking-[0.5em] mb-2">LEAD DEVELOPER</p>
-                <p className="text-white text-xl tracking-[0.2em]">FAHAD MOHAMED</p>
-              </div>
-              <div>
-                <p className="text-white/20 text-[10px] tracking-[0.5em] mb-2">PRODUCTION COMPANY</p>
-                <p className="text-white text-xl tracking-[0.2em]">GAME SITE ONLINE</p>
-              </div>
-              <div>
-                <p className="text-white/20 text-[10px] tracking-[0.5em] mb-2">ART DIRECTION</p>
-                <p className="text-white text-xl tracking-[0.2em]">LIMBO TRIBUTE STYLE</p>
-              </div>
+        <div className="absolute inset-0 z-50 bg-black/95 flex items-center justify-center p-4 overflow-y-auto" onClick={() => setShowCredits(false)}>
+          <div className="w-full max-w-2xl bg-black border border-white/10 p-8 my-8" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center gap-4 mb-8 border-b border-white/5 pb-4">
+              <Info className="text-white/60" />
+              <h2 className="text-white text-2xl tracking-[0.4em]">ABOUT & CREDITS</h2>
             </div>
-            <button onClick={() => setShowCredits(false)} className="px-12 py-3 border border-white/10 text-white/40 hover:text-white hover:border-white/30 tracking-[0.3em] text-xs transition-all">
-              BACK
+            
+            <div className="space-y-8 text-left mb-12">
+              <section>
+                <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Game Vision</h3>
+                <p className="text-white/70 text-sm leading-relaxed tracking-wide">
+                  SIGNO is an atmospheric, monochromatic puzzle-platformer designed to pull players into a haunting, minimalist world of shadows and silence. Heavily inspired by the iconic, eerie aesthetic of LIMBO, the game challenges players to navigate a stark, physics-based environment where danger lurks in every silhouette.
+                </p>
+              </section>
+
+              <section className="grid grid-cols-2 gap-8">
+                <div>
+                  <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Lead Developer</h3>
+                  <p className="text-white text-lg tracking-widest">FAHAD MALIBICHE</p>
+                  <p className="text-white/30 text-[10px] mt-1 tracking-widest italic">Visionary & Lead Programmer</p>
+                </div>
+                <div>
+                  <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Production</h3>
+                  <p className="text-white text-lg tracking-widest">FAHAD GAME SITE ONLINE</p>
+                  <p className="text-white/30 text-[10px] mt-1 tracking-widest italic">Official Publisher</p>
+                </div>
+              </section>
+
+              <section>
+                <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Connect with Us</h3>
+                <div className="flex flex-col gap-4">
+                  <a href="https://instagram.com/ard.sing" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-all flex items-center gap-2 text-xs tracking-widest">
+                    INSTAGRAM @ARD.SING
+                  </a>
+                  <a href="https://youtube.com/@gamesiteonline" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-all flex items-center gap-2 text-xs tracking-widest">
+                    YOUTUBE @GAMESITEONLINE
+                  </a>
+                </div>
+              </section>
+
+              <section className="pt-4 border-t border-white/5">
+                <p className="text-white/30 text-[10px] italic leading-relaxed">
+                  "SIGNO is a project born out of a love for minimalism and the beauty of silence in gaming. Thank you for stepping into the shadows with me." — Fahad Malibiche
+                </p>
+              </section>
+            </div>
+
+            <button onClick={() => setShowCredits(false)} className="w-full py-4 border border-white/20 text-white/60 hover:text-white hover:border-white/40 tracking-[0.3em] text-xs transition-all">
+              CLOSE
             </button>
           </div>
         </div>
