@@ -1,0 +1,277 @@
+// SIGNO Player Entity
+// Developed by Fahad Mohamed
+
+import type { Vector2, Platform, PuzzleElement, InputState } from '../engine/Types';
+import { PHYSICS } from '../engine/Types';
+import { Physics } from '../engine/Physics';
+
+export class Player {
+  pos: Vector2;
+  vel: Vector2 = { x: 0, y: 0 };
+  size: Vector2 = { x: 24, y: 48 };
+  grounded: boolean = false;
+  facing: number = 1; // 1 = right, -1 = left
+  isDead: boolean = false;
+  isPushing: boolean = false;
+
+  // Animation
+  animFrame: number = 0;
+  animTimer: number = 0;
+  state: 'idle' | 'run' | 'jump' | 'fall' | 'push' | 'die' = 'idle';
+
+  // Image
+  private image: HTMLImageElement | null = null;
+
+  // Trail for movement
+  trail: { x: number; y: number; alpha: number; life: number }[] = [];
+
+  // Eye glow
+  eyeGlow: number = 0.8;
+
+  // Respawn
+  respawnPos: Vector2;
+
+  constructor(x: number, y: number) {
+    this.pos = { x, y };
+    this.respawnPos = { x, y };
+  }
+
+  setImage(img: HTMLImageElement): void {
+    this.image = img;
+  }
+
+  update(dt: number, input: InputState, platforms: Platform[], puzzles: PuzzleElement[]): void {
+    if (this.isDead) {
+      this.vel.x *= 0.9;
+      this.vel.y *= 0.9;
+      this.pos.x += this.vel.x * dt;
+      this.pos.y += this.vel.y * dt;
+      this.state = 'die';
+      return;
+    }
+
+    // Handle input
+    const moveInput = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+
+    if (moveInput !== 0) {
+      this.facing = moveInput;
+      const speed = this.isPushing ? PHYSICS.PLAYER_SPEED * 0.5 : PHYSICS.PLAYER_SPEED;
+      const accel = this.grounded ? 1200 : 800;
+
+      if (this.grounded) {
+        this.vel.x += moveInput * accel * dt;
+        this.vel.x = Physics.clamp(this.vel.x, -speed, speed);
+      } else {
+        // Air control
+        this.vel.x += moveInput * accel * PHYSICS.PLAYER_AIR_CONTROL * dt;
+        this.vel.x = Physics.clamp(this.vel.x, -speed, speed);
+      }
+    }
+
+    // Jump
+    if (input.jump && this.grounded) {
+      this.vel.y = PHYSICS.PLAYER_JUMP;
+      this.grounded = false;
+      // Jump particles would go here
+    }
+
+    // Variable jump height
+    if (!input.jump && this.vel.y < -200) {
+      this.vel.y *= 0.8;
+    }
+
+    // Interaction / push
+    this.isPushing = false;
+    if (input.action) {
+      this.checkPushInteraction(puzzles);
+    }
+
+    // Update pushable objects
+    for (const puzzle of puzzles) {
+      if (puzzle.type === 'box' && puzzle.beingPushed) {
+        // Only push if close and aligned
+        const dist = Physics.distance(this.pos, {
+          x: puzzle.x + puzzle.w / 2,
+          y: puzzle.y + puzzle.h / 2
+        });
+        if (dist > 60 || moveInput === 0 || moveInput !== puzzle.pushDirection) {
+          puzzle.beingPushed = false;
+          puzzle.pushDirection = undefined;
+        }
+      }
+    }
+
+    // Physics
+    Physics.resolveCollision(this, platforms);
+
+    // Update state
+    if (!this.grounded) {
+      this.state = this.vel.y < 0 ? 'jump' : 'fall';
+    } else if (Math.abs(this.vel.x) > 10) {
+      this.state = this.isPushing ? 'push' : 'run';
+    } else {
+      this.state = 'idle';
+    }
+
+    // Animation timer
+    this.animTimer += dt;
+    if (this.animTimer > 0.1) {
+      this.animTimer = 0;
+      this.animFrame = (this.animFrame + 1) % 8;
+    }
+
+    // Trail effect when moving fast
+    if (Math.abs(this.vel.x) > 100 && this.grounded) {
+      this.trail.push({
+        x: this.pos.x,
+        y: this.pos.y,
+        alpha: 0.3,
+        life: 0.3
+      });
+    }
+
+    // Update trail
+    for (let i = this.trail.length - 1; i >= 0; i--) {
+      this.trail[i].life -= dt;
+      this.trail[i].alpha = this.trail[i].life / 0.3 * 0.2;
+      if (this.trail[i].life <= 0) {
+        this.trail.splice(i, 1);
+      }
+    }
+
+    // Eye glow pulse
+    this.eyeGlow = 0.6 + Math.sin(performance.now() / 500) * 0.2;
+  }
+
+  checkPushInteraction(puzzles: PuzzleElement[]): void {
+    for (const puzzle of puzzles) {
+      if (puzzle.type !== 'box') continue;
+
+      const boxCenter = {
+        x: puzzle.x + puzzle.w / 2,
+        y: puzzle.y + puzzle.h / 2
+      };
+      const dist = Physics.distance(this.pos, boxCenter);
+
+      if (dist < 50) {
+        // Determine push direction
+        const dx = boxCenter.x - this.pos.x;
+        const dir = dx > 0 ? 1 : -1;
+
+        puzzle.beingPushed = true;
+        puzzle.pushDirection = dir;
+        this.isPushing = true;
+        return;
+      }
+    }
+  }
+
+  die(): void {
+    if (this.isDead) return;
+    this.isDead = true;
+    this.vel.x = (Math.random() - 0.5) * 100;
+    this.vel.y = -200;
+  }
+
+  respawn(x: number, y: number): void {
+    this.isDead = false;
+    this.pos.x = x;
+    this.pos.y = y;
+    this.vel.x = 0;
+    this.vel.y = 0;
+    this.trail = [];
+    this.state = 'idle';
+  }
+
+  getCollisionRect() {
+    return {
+      x: this.pos.x - this.size.x / 2,
+      y: this.pos.y - this.size.y,
+      w: this.size.x,
+      h: this.size.y
+    };
+  }
+
+  render(ctx: CanvasRenderingContext2D, _camera: { x: number; y: number }): void {
+    // Render trail
+    for (const t of this.trail) {
+      ctx.fillStyle = `rgba(0, 0, 0, ${t.alpha})`;
+      ctx.fillRect(
+        t.x - this.size.x / 2,
+        t.y - this.size.y,
+        this.size.x,
+        this.size.y
+      );
+    }
+
+    const x = this.pos.x - this.size.x / 2;
+    const y = this.pos.y - this.size.y;
+
+    ctx.save();
+
+    if (this.image) {
+      // Draw sprite image
+      ctx.translate(this.pos.x, this.pos.y - this.size.y / 2);
+      if (this.facing < 0) {
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(
+        this.image,
+        -this.size.x / 2 - 8,
+        -this.size.y / 2 - 8,
+        this.size.x + 16,
+        this.size.y + 16
+      );
+      ctx.restore();
+    } else {
+      // Fallback: draw silhouette
+      ctx.fillStyle = '#050505';
+
+      // Body
+      ctx.fillRect(x + 4, y + 16, this.size.x - 8, this.size.y - 16);
+
+      // Head
+      ctx.beginPath();
+      ctx.arc(this.pos.x, y + 12, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair tufts
+      ctx.beginPath();
+      ctx.moveTo(this.pos.x - 8, y + 4);
+      ctx.lineTo(this.pos.x - 5, y - 4);
+      ctx.lineTo(this.pos.x, y + 2);
+      ctx.lineTo(this.pos.x + 5, y - 2);
+      ctx.lineTo(this.pos.x + 8, y + 4);
+      ctx.fill();
+
+      // Legs (animated based on state)
+      ctx.fillStyle = '#050505';
+      const legOffset = this.state === 'run' ? Math.sin(this.animFrame * 0.8) * 8 : 0;
+      ctx.fillRect(x + 6, this.pos.y - 14 + Math.abs(legOffset), 5, 14 - Math.abs(legOffset));
+      ctx.fillRect(x + this.size.x - 11, this.pos.y - 14 + Math.abs(legOffset), 5, 14 - Math.abs(legOffset));
+
+      // Arms
+      const armSwing = this.state === 'run' ? Math.sin(this.animFrame * 0.8) * 10 : 0;
+      ctx.fillRect(x - 2, y + 18 + armSwing, 5, 14);
+      ctx.fillRect(x + this.size.x - 3, y + 18 - armSwing, 5, 14);
+
+      // Eye glow
+      ctx.fillStyle = `rgba(255, 255, 255, ${this.eyeGlow})`;
+      const eyeX = this.facing > 0 ? this.pos.x + 4 : this.pos.x - 4;
+      ctx.beginPath();
+      ctx.arc(eyeX, y + 11, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye glow halo
+      const eyeGlow = ctx.createRadialGradient(eyeX, y + 11, 0, eyeX, y + 11, 8);
+      eyeGlow.addColorStop(0, `rgba(255, 255, 255, ${this.eyeGlow * 0.2})`);
+      eyeGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = eyeGlow;
+      ctx.beginPath();
+      ctx.arc(eyeX, y + 11, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
