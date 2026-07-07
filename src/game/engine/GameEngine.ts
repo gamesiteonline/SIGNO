@@ -10,6 +10,7 @@ import { Physics } from './Physics';
 import { Player } from '../entities/Player';
 import { ParticleSystem } from '../effects/ParticleSystem';
 import { LightingEngine } from '../effects/Lighting';
+import { GestureController } from './GestureController';
 
 export class GameEngine {
   canvas: HTMLCanvasElement;
@@ -61,12 +62,14 @@ export class GameEngine {
 
   filmGrainCanvas: HTMLCanvasElement | null = null;
   filmGrainCtx: CanvasRenderingContext2D | null = null;
+  gestureController: GestureController;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
     this.particles = new ParticleSystem();
     this.lighting = new LightingEngine();
+    this.gestureController = new GestureController(this.canvas, this.input);
     this.resize();
     this.setupFilmGrain();
   }
@@ -187,6 +190,7 @@ export class GameEngine {
 
   update(dt: number): void {
     this.state.timeElapsed += dt;
+    this.gestureController.update();
     this.player.update(dt, this.input, this.platforms, this.puzzles);
     this.checkHazardCollisions();
     this.checkCollectibleCollisions();

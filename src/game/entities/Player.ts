@@ -72,12 +72,11 @@ export class Player {
     if (input.jump && this.grounded) {
       this.vel.y = PHYSICS.PLAYER_JUMP;
       this.grounded = false;
-      // Jump particles would go here
     }
 
-    // Variable jump height
-    if (!input.jump && this.vel.y < -200) {
-      this.vel.y *= 0.8;
+    // Variable jump height (improved for gestures)
+    if (!input.jump && this.vel.y < -100) {
+      this.vel.y *= 0.85;
     }
 
     // Interaction / push

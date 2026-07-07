@@ -15,7 +15,6 @@ export class AudioManager {
   private audioCtx: AudioContext | null = null;
   private bgmSource: AudioBufferSourceNode | null = null;
   private bgmGain: GainNode | null = null;
-  private isPlaying: boolean = false;
   private currentTheme: string = '';
   private audioBuffers: Map<string, AudioBuffer> = new Map();
 
@@ -166,7 +165,6 @@ export class AudioManager {
     this.initAudio();
     this.stopAmbient();
     this.currentTheme = theme;
-    this.isPlaying = true;
 
     let audioUrl = '/audio/title.mp3';
     if (theme === 'forest') audioUrl = '/audio/forest.mp3';
@@ -212,7 +210,6 @@ export class AudioManager {
         }, 600);
       } catch (e) {}
     }
-    this.isPlaying = false;
     this.currentTheme = '';
   }
 

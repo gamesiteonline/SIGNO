@@ -4,11 +4,11 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { GameEngine } from './engine/GameEngine';
-import type { GameState, InputState } from './engine/Types';
+import type { GameState } from './engine/Types';
 import { LEVELS } from './levels/LevelData';
 import { AudioManager } from './audio/AudioManager';
 import { 
-  Play, Pause, RotateCcw, Volume2, VolumeX, ChevronRight, 
+  Play, Pause, RotateCcw, ChevronRight, 
   Skull, Sparkles, Home, Trophy, Settings, Info, Zap, 
   Eye, Monitor, Sliders, User
 } from 'lucide-react';
@@ -17,11 +17,7 @@ const Game: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const audioRef = useRef<AudioManager | null>(null);
-  const inputRef = useRef<InputState>({
-    left: false, right: false, up: false, down: false,
-    jump: false, action: false, pause: false,
-  });
-  const keysPressed = useRef<Set<string>>(new Set());
+
 
   const [gameState, setGameState] = useState<GameState>({
     screen: 'splash',
@@ -33,7 +29,7 @@ const Game: React.FC = () => {
     secretsFound: 0,
   });
 
-  const [muted, setMuted] = useState(false);
+
   const [showSettings, setShowSettings] = useState(false);
   const [showCredits, setShowCredits] = useState(false);
   const [_levelStartAnim, setLevelStartAnim] = useState(false);
@@ -112,15 +108,7 @@ const Game: React.FC = () => {
     audioRef.current?.startAmbient(levelData.theme);
   }, []);
 
-  const togglePause = useCallback(() => {
-    if (screen === 'playing') setScreen('paused');
-    else if (screen === 'paused') setScreen('playing');
-  }, [screen]);
 
-  const toggleMute = useCallback(() => {
-    setMuted(!muted);
-    audioRef.current?.setMuted(!muted);
-  }, [muted]);
 
   const nextLevel = useCallback(async () => {
     const engine = engineRef.current;
