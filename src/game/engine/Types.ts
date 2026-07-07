@@ -59,7 +59,7 @@ export interface Hazard {
   y: number;
   w: number;
   h: number;
-  type: 'spikes' | 'saw' | 'water' | 'crusher' | 'laser' | 'electro';
+  type: 'spikes' | 'saw' | 'water' | 'crusher' | 'laser' | 'electro' | 'spider' | 'creature';
   active: boolean;
   cycleTime?: number;
   cycleOffset?: number;
@@ -140,7 +140,7 @@ export interface LightSource {
 }
 
 export interface GameState {
-  screen: 'title' | 'playing' | 'paused' | 'dead' | 'level-complete' | 'credits';
+  screen: 'splash' | 'title' | 'playing' | 'paused' | 'dead' | 'level-complete' | 'credits';
   currentLevel: number;
   deaths: number;
   collectiblesFound: number;
