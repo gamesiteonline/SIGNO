@@ -255,21 +255,28 @@ export class Player {
       ctx.fillRect(x - 2, y + 18 + armSwing, 5, 14);
       ctx.fillRect(x + this.size.x - 3, y + 18 - armSwing, 5, 14);
 
-      // Eye glow
+      // Eye glow - Limbo style
       ctx.fillStyle = `rgba(255, 255, 255, ${this.eyeGlow})`;
-      const eyeX = this.facing > 0 ? this.pos.x + 4 : this.pos.x - 4;
+      const eyeX1 = this.facing > 0 ? this.pos.x + 2 : this.pos.x - 6;
+      const eyeX2 = this.facing > 0 ? this.pos.x + 6 : this.pos.x - 2;
+      
       ctx.beginPath();
-      ctx.arc(eyeX, y + 11, 2, 0, Math.PI * 2);
+      ctx.arc(eyeX1, y + 11, 2.5, 0, Math.PI * 2);
+      ctx.arc(eyeX2, y + 11, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
       // Eye glow halo
-      const eyeGlow = ctx.createRadialGradient(eyeX, y + 11, 0, eyeX, y + 11, 8);
-      eyeGlow.addColorStop(0, `rgba(255, 255, 255, ${this.eyeGlow * 0.2})`);
-      eyeGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = eyeGlow;
-      ctx.beginPath();
-      ctx.arc(eyeX, y + 11, 8, 0, Math.PI * 2);
-      ctx.fill();
+      const drawHalo = (ex: number) => {
+        const halo = ctx.createRadialGradient(ex, y + 11, 0, ex, y + 11, 10);
+        halo.addColorStop(0, `rgba(255, 255, 255, ${this.eyeGlow * 0.3})`);
+        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(ex, y + 11, 10, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawHalo(eyeX1);
+      drawHalo(eyeX2);
     }
 
     ctx.restore();

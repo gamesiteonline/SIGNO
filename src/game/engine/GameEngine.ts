@@ -120,10 +120,13 @@ export class GameEngine {
 
     // Setup player
     this.player = new Player(levelData.playerStart.x, levelData.playerStart.y);
+    // For Limbo style, we prefer the procedural silhouette with glowing eyes for better control
+    // But we still load the image as a reference if needed
     if (!this.playerImage) {
       this.playerImage = await this.loadImageToElement('/assets/player-idle.png');
     }
-    this.player.setImage(this.playerImage);
+    // Commenting out image set to use procedural silhouette which matches the Limbo vibe better
+    // this.player.setImage(this.playerImage);
 
     // Setup entities
     this.platforms = levelData.platforms.map(p => ({ ...p }));
