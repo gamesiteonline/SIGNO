@@ -86,11 +86,11 @@ export class GameEngine {
     if (!this.filmGrainCtx) return;
     const imgData = this.filmGrainCtx.createImageData(256, 256);
     for (let i = 0; i < imgData.data.length; i += 4) {
-      const v = Math.random() * 60; // More intense grain
+      const v = Math.random() * 30; // Reduced for clarity
       imgData.data[i] = v;
       imgData.data[i + 1] = v;
       imgData.data[i + 2] = v;
-      imgData.data[i + 3] = 25; // Higher opacity
+      imgData.data[i + 3] = 10; // Reduced for clarity
     }
     this.filmGrainCtx.putImageData(imgData, 0, 0);
   }
@@ -277,7 +277,7 @@ export class GameEngine {
     const w = this.width;
     const h = this.height;
 
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = '#0a0a0a'; // Slightly lighter background
     ctx.fillRect(0, 0, w, h);
 
     if (this.state.screen === 'splash' || this.state.screen === 'title') return;
@@ -299,32 +299,17 @@ export class GameEngine {
 
   renderPlatforms(ctx: CanvasRenderingContext2D): void {
     for (const p of this.platforms) {
-      // Create textured look for platforms
-      const gradient = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
-      gradient.addColorStop(0, '#0a0a0a');
-      gradient.addColorStop(0.5, '#050505');
-      gradient.addColorStop(1, '#020202');
-      
-      ctx.fillStyle = gradient;
+      // High contrast silhouette look
+      ctx.fillStyle = '#050505';
       ctx.fillRect(p.x, p.y, p.w, p.h);
 
-      // Add edge highlights for more depth than LIMBO
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(p.x, p.y, p.w, p.h);
-      
-      // Add subtle noise texture to platforms
-      ctx.save();
-      ctx.globalCompositeOperation = 'overlay';
-      ctx.globalAlpha = 0.05;
-      if (this.filmGrainCanvas) {
-        const pattern = ctx.createPattern(this.filmGrainCanvas, 'repeat');
-        if (pattern) {
-          ctx.fillStyle = pattern;
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-        }
-      }
-      ctx.restore();
+      // Subtle edge for definition
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.w, p.y);
+      ctx.stroke();
     }
   }
 
@@ -406,9 +391,9 @@ export class GameEngine {
   }
 
   renderVignette(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const grad = ctx.createRadialGradient(w / 2, h / 2, w / 4, w / 2, h / 2, w / 1.5);
+    const grad = ctx.createRadialGradient(w / 2, h / 2, w / 3, w / 2, h / 2, w / 1.2);
     grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(1, 'rgba(0,0,0,0.8)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.6)'); // Lighter vignette
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
   }

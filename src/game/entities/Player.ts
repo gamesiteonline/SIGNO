@@ -244,7 +244,7 @@ export class Player {
       ctx.fill();
 
       // Legs (animated based on state)
-      ctx.fillStyle = '#050505';
+      ctx.fillStyle = '#000';
       const legOffset = this.state === 'run' ? Math.sin(this.animFrame * 0.8) * 8 : 0;
       ctx.fillRect(x + 6, this.pos.y - 14 + Math.abs(legOffset), 5, 14 - Math.abs(legOffset));
       ctx.fillRect(x + this.size.x - 11, this.pos.y - 14 + Math.abs(legOffset), 5, 14 - Math.abs(legOffset));
