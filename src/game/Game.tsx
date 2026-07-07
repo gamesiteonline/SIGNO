@@ -163,6 +163,13 @@ const Game: React.FC = () => {
 
   return (
     <div className="relative w-full h-screen bg-black overflow-hidden select-none font-sans">
+      {/* Orientation Warning */}
+      <div className="orientation-warning">
+        <RotateCcw className="rotate-icon text-white" />
+        <h2 className="text-2xl font-light tracking-widest mb-2 uppercase">Please Rotate Your Device</h2>
+        <p className="text-white/40 text-sm tracking-wider">SIGNO is best experienced in Landscape mode</p>
+      </div>
+
       {screen === 'splash' && <SplashScreen />}
       
       <div className="grain-overlay" />
@@ -298,19 +305,30 @@ const Game: React.FC = () => {
         </div>
       )}
 
-      {/* Playing UI */}
+      {/* Playing UI - Professional HUD */}
       {screen === 'playing' && (
-        <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start z-10 pointer-events-none">
-          <div className="flex flex-col gap-1">
-            <div className="text-white/40 text-[10px] tracking-[0.3em]">STAGE {gameState.currentLevel + 1}/20</div>
-            <div className="text-white/60 text-xs tracking-[0.2em]">{currentLevelName}</div>
-          </div>
-          <div className="flex gap-6 items-center pointer-events-auto">
-            <div className="flex items-center gap-2 text-white/40 text-xs">
-              <Skull size={12}/> {gameState.deaths}
+        <div className="absolute top-0 left-0 right-0 p-10 flex justify-between items-start z-10 pointer-events-none">
+          <div className="flex flex-col gap-2 animate-fade-in">
+            <div className="flex items-center gap-4">
+              <div className="w-8 h-px bg-white/10" />
+              <p className="text-white/20 text-[8px] tracking-[0.6em] uppercase font-light">OBSERVATION {gameState.currentLevel + 1}</p>
             </div>
-            <button onClick={() => setScreen('paused')} className="text-white/30 hover:text-white transition-all">
-              <Pause size={20}/>
+            <h2 className="text-white/60 text-xl tracking-[0.3em] uppercase font-extralight ml-12">{currentLevelName}</h2>
+          </div>
+          
+          <div className="flex gap-10 items-center pointer-events-auto animate-fade-in">
+            <div className="flex flex-col items-end gap-1">
+              <p className="text-white/10 text-[7px] tracking-[0.4em] uppercase">CASUALTIES</p>
+              <div className="flex items-center gap-2 text-white/30">
+                <Skull size={10} className="opacity-40" />
+                <span className="text-base font-light tracking-tighter">{gameState.deaths.toString().padStart(2, '0')}</span>
+              </div>
+            </div>
+            <button 
+              onClick={() => setScreen('paused')} 
+              className="w-10 h-10 rounded-full border border-white/5 flex items-center justify-center text-white/20 hover:text-white hover:border-white/20 transition-all group"
+            >
+              <Pause size={16} className="group-hover:scale-110 transition-transform" />
             </button>
           </div>
         </div>

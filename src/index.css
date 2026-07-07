@@ -128,3 +128,43 @@
 html {
   scrollbar-width: none;
 }
+
+/* Orientation Lock */
+.orientation-warning {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  color: #fff;
+  z-index: 9999;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+@media screen and (orientation: portrait) {
+  .orientation-warning {
+    display: flex;
+  }
+  #root > div:not(.orientation-warning) {
+    display: none;
+  }
+}
+
+.rotate-icon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 1.5rem;
+  animation: rotate-device 2s infinite ease-in-out;
+}
+
+@keyframes rotate-device {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}

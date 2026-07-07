@@ -285,8 +285,13 @@ export class GameEngine {
 
   updateCamera(dt: number): void {
     this.camera.targetX = this.player.pos.x;
-    this.camera.targetY = this.player.pos.y - 100;
-    const lerpFactor = 1 - Math.pow(0.01, dt);
+    this.camera.targetY = this.player.pos.y - 50;
+    
+    // Zoom out slightly based on speed
+    const targetZoom = Math.abs(this.player.vel.x) > 100 ? 0.95 : 1.0;
+    this.camera.zoom = Physics.lerp(this.camera.zoom, targetZoom, 0.05);
+
+    const lerpFactor = 1 - Math.pow(0.005, dt); // Smoother follow
     this.camera.x = Physics.lerp(this.camera.x, this.camera.targetX, lerpFactor);
     this.camera.y = Physics.lerp(this.camera.y, this.camera.targetY, lerpFactor);
   }
@@ -313,7 +318,11 @@ export class GameEngine {
 
     // --- GAMEPLAY PLANE ---
     ctx.save();
-    ctx.translate(w / 2 - this.camera.x, h / 2 - this.camera.y);
+    
+    // Apply dynamic zoom
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(this.camera.zoom, this.camera.zoom);
+    ctx.translate(-this.camera.x, -this.camera.y);
 
     this.renderPlatforms(ctx);
     this.renderHazards(ctx);
@@ -391,30 +400,49 @@ export class GameEngine {
   }
 
   renderSpider(ctx: CanvasRenderingContext2D, h: Hazard, time: number): void {
-    ctx.fillStyle = '#000';
+    const x = h.x + h.w / 2;
+    const y = h.y + h.h / 2;
+    const size = h.w / 2;
+
     // Body
+    ctx.fillStyle = '#000';
     ctx.beginPath();
-    ctx.ellipse(h.x + h.w / 2, h.y + h.h / 2, h.w / 2, h.h / 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, size, size * 0.8, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Legs
+
+    // Eyes (8 tiny glowing eyes)
+    const eyeGlow = 0.5 + Math.sin(time * 3) * 0.5;
+    ctx.fillStyle = `rgba(255, 255, 255, ${eyeGlow})`;
+    for (let i = 0; i < 8; i++) {
+      const ex = x - 10 + (i % 4) * 6;
+      const ey = y - 5 + Math.floor(i / 4) * 6;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Procedural Legs
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
     for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2;
-      const legX = h.x + h.w / 2 + Math.cos(angle) * (h.w / 2);
-      const legY = h.y + h.h / 2 + Math.sin(angle) * (h.h / 3);
+      const side = i < 4 ? -1 : 1;
+      
+      // Leg animation
+      const animOffset = time * 4 + (i * 0.5);
+      const kneeX = x + side * (size + 20 + Math.sin(animOffset) * 10);
+      const kneeY = y - (20 + Math.cos(animOffset) * 15);
+      
+      const footX = x + side * (size + 40 + Math.sin(animOffset + 0.5) * 20);
+      const footY = y + size + 10 + Math.cos(animOffset) * 5;
+
       ctx.beginPath();
-      ctx.moveTo(legX, legY);
-      const swing = Math.sin(time * 5 + i) * 20;
-      ctx.lineTo(legX + Math.cos(angle) * 30, legY + Math.sin(angle) * 30 + swing);
+      ctx.moveTo(x + side * size * 0.8, y);
+      ctx.quadraticCurveTo(kneeX, kneeY, footX, footY);
       ctx.stroke();
     }
-    // Glowing eyes
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(h.x + h.w / 2 - 10, h.y + h.h / 2, 2, 0, Math.PI * 2);
-    ctx.arc(h.x + h.w / 2 + 10, h.y + h.h / 2, 2, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   renderCreature(ctx: CanvasRenderingContext2D, h: Hazard, time: number): void {
