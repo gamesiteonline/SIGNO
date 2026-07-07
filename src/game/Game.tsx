@@ -9,7 +9,7 @@ import { LEVELS } from './levels/LevelData';
 import { AudioManager } from './audio/AudioManager';
 import { 
   Play, Pause, RotateCcw, ChevronRight, 
-  Skull, Sparkles, Home, Trophy, Settings, Info, Zap, 
+  Skull, Sparkles, Home, Trophy, Settings, Zap, 
   Eye, Monitor, Sliders, User
 } from 'lucide-react';
 
@@ -232,57 +232,76 @@ const Game: React.FC = () => {
         </div>
       )}
 
-      {/* Credits Modal */}
+      {/* Credits Modal - Beach Buggy Racing Style */}
       {showCredits && (
-        <div className="absolute inset-0 z-50 bg-black/95 flex items-center justify-center p-4 overflow-y-auto" onClick={() => setShowCredits(false)}>
-          <div className="w-full max-w-2xl bg-black border border-white/10 p-8 my-8" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center gap-4 mb-8 border-b border-white/5 pb-4">
-              <Info className="text-white/60" />
-              <h2 className="text-white text-2xl tracking-[0.4em]">ABOUT & CREDITS</h2>
-            </div>
+        <div className="absolute inset-0 z-50 bg-black/98 flex items-center justify-center p-4 overflow-y-auto" onClick={() => setShowCredits(false)}>
+          <div className="w-full max-w-3xl text-center py-12" onClick={e => e.stopPropagation()}>
             
-            <div className="space-y-8 text-left mb-12">
-              <section>
-                <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Game Vision</h3>
-                <p className="text-white/70 text-sm leading-relaxed tracking-wide">
-                  SIGNO is an atmospheric, monochromatic puzzle-platformer designed to pull players into a haunting, minimalist world of shadows and silence. Heavily inspired by the iconic, eerie aesthetic of LIMBO, the game challenges players to navigate a stark, physics-based environment where danger lurks in every silhouette.
-                </p>
-              </section>
-
-              <section className="grid grid-cols-2 gap-8">
-                <div>
-                  <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Lead Developer</h3>
-                  <p className="text-white text-lg tracking-widest">FAHAD MALIBICHE</p>
-                  <p className="text-white/30 text-[10px] mt-1 tracking-widest italic">Visionary & Lead Programmer</p>
-                </div>
-                <div>
-                  <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Production</h3>
-                  <p className="text-white text-lg tracking-widest">FAHAD GAME SITE ONLINE</p>
-                  <p className="text-white/30 text-[10px] mt-1 tracking-widest italic">Official Publisher</p>
-                </div>
-              </section>
-
-              <section>
-                <h3 className="text-white/40 text-[10px] tracking-[0.5em] mb-4 uppercase">Connect with Us</h3>
-                <div className="flex flex-col gap-4">
-                  <a href="https://instagram.com/ard.sing" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-all flex items-center gap-2 text-xs tracking-widest">
-                    INSTAGRAM @ARD.SING
-                  </a>
-                  <a href="https://youtube.com/@gamesiteonline" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-all flex items-center gap-2 text-xs tracking-widest">
-                    YOUTUBE @GAMESITEONLINE
-                  </a>
-                </div>
-              </section>
-
-              <section className="pt-4 border-t border-white/5">
-                <p className="text-white/30 text-[10px] italic leading-relaxed">
-                  "SIGNO is a project born out of a love for minimalism and the beauty of silence in gaming. Thank you for stepping into the shadows with me." — Fahad Malibiche
-                </p>
-              </section>
+            {/* Developer Portrait Section */}
+            <div className="mb-12 relative inline-block">
+              <div className="w-48 h-48 mx-auto rounded-full border-4 border-white/20 overflow-hidden shadow-[0_0_50px_rgba(255,255,255,0.1)] animate-pulse-glow">
+                <img src="/assets/developer.png" alt="Fahad Malibiche" className="w-full h-full object-cover grayscale contrast-125" />
+              </div>
+              <div className="mt-6">
+                <h2 className="text-white text-3xl tracking-[0.3em] font-black uppercase">Fahad Malibiche</h2>
+                <p className="text-white/40 text-[10px] tracking-[0.6em] mt-2 uppercase">Lead Developer & Visionary</p>
+              </div>
             </div>
 
-            <button onClick={() => setShowCredits(false)} className="w-full py-4 border border-white/20 text-white/60 hover:text-white hover:border-white/40 tracking-[0.3em] text-xs transition-all">
-              CLOSE
+            {/* Game Title Section */}
+            <div className="mb-16 border-y border-white/5 py-8">
+              <h1 className="text-6xl font-black text-white tracking-[0.8em] opacity-80 mb-2">SIGNO</h1>
+              <p className="text-white/30 tracking-[0.4em] text-xs">A PREMIUM ATMOSPHERIC EXPERIENCE</p>
+            </div>
+
+            {/* Main Credits List */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 text-center mb-16">
+              <div className="space-y-8">
+                <section>
+                  <h3 className="text-white/20 text-[10px] tracking-[0.5em] mb-2 uppercase">Core Development</h3>
+                  <p className="text-white tracking-widest text-sm">FAHAD MALIBICHE</p>
+                </section>
+                <section>
+                  <h3 className="text-white/20 text-[10px] tracking-[0.5em] mb-2 uppercase">Art Direction</h3>
+                  <p className="text-white tracking-widest text-sm">MONOCHROMATIC OBSIDIAN</p>
+                </section>
+                <section>
+                  <h3 className="text-white/20 text-[10px] tracking-[0.5em] mb-2 uppercase">Production Company</h3>
+                  <p className="text-white tracking-widest text-sm">FAHAD GAME SITE ONLINE</p>
+                </section>
+              </div>
+              <div className="space-y-8">
+                <section>
+                  <h3 className="text-white/20 text-[10px] tracking-[0.5em] mb-2 uppercase">Official Publisher</h3>
+                  <p className="text-white tracking-widest text-sm">GAME SITE ONLINE</p>
+                </section>
+                <section>
+                  <h3 className="text-white/20 text-[10px] tracking-[0.5em] mb-2 uppercase">Connect with Us</h3>
+                  <div className="flex flex-col gap-2">
+                    <a href="https://instagram.com/ard.sing" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-all text-[10px] tracking-widest uppercase">
+                      Instagram @ard.sing
+                    </a>
+                    <a href="https://youtube.com/@gamesiteonline" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-all text-[10px] tracking-widest uppercase">
+                      YouTube @gamesiteonline
+                    </a>
+                  </div>
+                </section>
+                <section>
+                  <h3 className="text-white/20 text-[10px] tracking-[0.5em] mb-2 uppercase">Special Thanks</h3>
+                  <p className="text-white/40 tracking-widest text-[10px]">TO THE INDIE GAME COMMUNITY</p>
+                </section>
+              </div>
+            </div>
+
+            {/* Closing Statement */}
+            <div className="max-w-xl mx-auto mb-16 px-4">
+              <p className="text-white/30 text-[11px] italic leading-relaxed tracking-wider">
+                "SIGNO is a project born out of a love for minimalism and the beauty of silence in gaming. It is designed for those who appreciate the tension of a dark room and the thrill of a complex puzzle."
+              </p>
+            </div>
+
+            <button onClick={() => setShowCredits(false)} className="px-16 py-4 border border-white/20 text-white/60 hover:text-white hover:border-white/40 tracking-[0.4em] text-xs transition-all uppercase">
+              Return to Title
             </button>
           </div>
         </div>
