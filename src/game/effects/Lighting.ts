@@ -210,12 +210,23 @@ export class LightingEngine {
     ctx.drawImage(this.lightCanvas, 0, 0);
     ctx.restore();
 
-    // Add filmic bloom effect (refined for clarity)
+    // Add volumetric fog effect
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = 0.1;
-    ctx.filter = 'blur(10px)';
+    ctx.globalAlpha = 0.12;
+    // Layered blur for volumetric feel
+    ctx.filter = 'blur(15px) contrast(120%)';
     ctx.drawImage(ctx.canvas, 0, 0);
+    ctx.filter = 'blur(40px) brightness(150%)';
+    ctx.drawImage(ctx.canvas, 0, 0);
+    ctx.restore();
+
+    // High-end contrast adjustment
+    ctx.save();
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.globalAlpha = 0.15;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, screenW, screenH);
     ctx.restore();
 
     // Render colored light tints

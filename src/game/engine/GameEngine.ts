@@ -48,6 +48,7 @@ export class GameEngine {
 
   currentLevelData: LevelData | null = null;
   bgImages: Map<string, HTMLImageElement> = new Map();
+  parallaxImages: Map<string, HTMLImageElement> = new Map();
   playerImage: HTMLImageElement | null = null;
 
   animFrameId: number = 0;
@@ -72,6 +73,17 @@ export class GameEngine {
     this.gestureController = new GestureController(this.canvas, this.input);
     this.resize();
     this.setupFilmGrain();
+
+    // Load professional parallax assets
+    this.loadParallaxAsset('deep', '/assets/parallax-bg-deep.png');
+    this.loadParallaxAsset('mid', '/assets/parallax-bg-mid.png');
+    this.loadParallaxAsset('fg', '/assets/parallax-fg.png');
+  }
+
+  private loadParallaxAsset(key: string, src: string): void {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => this.parallaxImages.set(key, img);
   }
 
   setupFilmGrain(): void {
@@ -284,19 +296,13 @@ export class GameEngine {
     if (this.state.screen === 'splash' || this.state.screen === 'title') return;
     if (!this.currentLevelData) return;
 
-    // --- PARALLAX LAYERS (The "Soul" of LIMBO) ---
+    // --- PROFESSIONAL PARALLAX LAYERS ---
     
-    // Layer 5: Deepest Background (Slowest, most blurred)
-    this.renderParallaxLayer(ctx, 0.05, '#080808', 15, 0.4);
+    // Deepest Background (Layer 5)
+    this.renderTextureAsset(ctx, 'deep', 0.05, 0.4, 15);
     
-    // Layer 4: Far Background
-    this.renderParallaxLayer(ctx, 0.1, '#0a0a0a', 10, 0.5);
-    
-    // Layer 3: Mid Background
-    this.renderParallaxLayer(ctx, 0.2, '#0d0d0d', 5, 0.7);
-    
-    // Layer 2: Near Background
-    this.renderParallaxLayer(ctx, 0.4, '#101010', 2, 0.9);
+    // Mid Background (Layer 3)
+    this.renderTextureAsset(ctx, 'mid', 0.2, 0.7, 5);
 
     // --- GAMEPLAY PLANE ---
     ctx.save();
@@ -309,55 +315,41 @@ export class GameEngine {
 
     ctx.restore();
 
-    // Layer 0: Foreground (Moves faster than player, very dark)
-    this.renderParallaxLayer(ctx, 1.5, '#020202', 4, 1.0, true);
+    // Foreground (Layer 0)
+    this.renderTextureAsset(ctx, 'fg', 1.5, 1.0, 4);
 
     this.lighting.render(ctx, w, h, this.camera);
     this.renderVignette(ctx, w, h);
   }
 
-  private renderParallaxLayer(
+  private renderTextureAsset(
     ctx: CanvasRenderingContext2D, 
+    key: string, 
     speed: number, 
-    color: string, 
-    blur: number, 
-    opacity: number,
-    isForeground: boolean = false
+    opacity: number, 
+    blur: number
   ): void {
-    if (!this.currentLevelData) return;
-    
+    const img = this.parallaxImages.get(key);
+    if (!img) return;
+
     const w = this.width;
     const h = this.height;
     
     ctx.save();
     ctx.globalAlpha = opacity;
     if (blur > 0) ctx.filter = `blur(${blur}px)`;
-    ctx.fillStyle = color;
 
-    // Calculate parallax offset based on camera position
-    const offsetX = -(this.camera.x * speed) % (w * 2);
+    const offsetX = -(this.camera.x * speed) % w;
     
-    // Draw procedural atmospheric silhouettes
-    for (let i = -1; i < 3; i++) {
-      const xBase = i * w + offsetX;
-      
-      ctx.beginPath();
-      if (isForeground) {
-        // Foreground: Large, imposing silhouettes (blades of grass, beams)
-        ctx.moveTo(xBase + 100, h);
-        ctx.lineTo(xBase + 300, h - 500);
-        ctx.lineTo(xBase + 500, h);
-      } else {
-        // Background: Distant trees and hills
-        const height = 150 + (speed * 400);
-        ctx.moveTo(xBase + 50, h);
-        ctx.quadraticCurveTo(xBase + 150, h - height, xBase + 250, h);
-      }
-      ctx.fill();
-    }
+    // Draw twice for seamless tiling
+    ctx.drawImage(img, offsetX, 0, w, h);
+    ctx.drawImage(img, offsetX + w, 0, w, h);
+    if (offsetX > 0) ctx.drawImage(img, offsetX - w, 0, w, h);
     
     ctx.restore();
   }
+
+
 
   renderPlatforms(ctx: CanvasRenderingContext2D): void {
     for (const p of this.platforms) {
