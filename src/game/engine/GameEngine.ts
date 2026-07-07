@@ -277,13 +277,28 @@ export class GameEngine {
     const w = this.width;
     const h = this.height;
 
-    ctx.fillStyle = '#0a0a0a'; // Slightly lighter background
+    // Base background
+    ctx.fillStyle = '#050505';
     ctx.fillRect(0, 0, w, h);
 
     if (this.state.screen === 'splash' || this.state.screen === 'title') return;
-
     if (!this.currentLevelData) return;
 
+    // --- PARALLAX LAYERS (The "Soul" of LIMBO) ---
+    
+    // Layer 5: Deepest Background (Slowest, most blurred)
+    this.renderParallaxLayer(ctx, 0.05, '#080808', 15, 0.4);
+    
+    // Layer 4: Far Background
+    this.renderParallaxLayer(ctx, 0.1, '#0a0a0a', 10, 0.5);
+    
+    // Layer 3: Mid Background
+    this.renderParallaxLayer(ctx, 0.2, '#0d0d0d', 5, 0.7);
+    
+    // Layer 2: Near Background
+    this.renderParallaxLayer(ctx, 0.4, '#101010', 2, 0.9);
+
+    // --- GAMEPLAY PLANE ---
     ctx.save();
     ctx.translate(w / 2 - this.camera.x, h / 2 - this.camera.y);
 
@@ -291,10 +306,57 @@ export class GameEngine {
     this.renderHazards(ctx);
     this.renderPlayer(ctx);
     this.particles.render(ctx, this.camera);
-    
+
     ctx.restore();
+
+    // Layer 0: Foreground (Moves faster than player, very dark)
+    this.renderParallaxLayer(ctx, 1.5, '#020202', 4, 1.0, true);
+
     this.lighting.render(ctx, w, h, this.camera);
     this.renderVignette(ctx, w, h);
+  }
+
+  private renderParallaxLayer(
+    ctx: CanvasRenderingContext2D, 
+    speed: number, 
+    color: string, 
+    blur: number, 
+    opacity: number,
+    isForeground: boolean = false
+  ): void {
+    if (!this.currentLevelData) return;
+    
+    const w = this.width;
+    const h = this.height;
+    
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    if (blur > 0) ctx.filter = `blur(${blur}px)`;
+    ctx.fillStyle = color;
+
+    // Calculate parallax offset based on camera position
+    const offsetX = -(this.camera.x * speed) % (w * 2);
+    
+    // Draw procedural atmospheric silhouettes
+    for (let i = -1; i < 3; i++) {
+      const xBase = i * w + offsetX;
+      
+      ctx.beginPath();
+      if (isForeground) {
+        // Foreground: Large, imposing silhouettes (blades of grass, beams)
+        ctx.moveTo(xBase + 100, h);
+        ctx.lineTo(xBase + 300, h - 500);
+        ctx.lineTo(xBase + 500, h);
+      } else {
+        // Background: Distant trees and hills
+        const height = 150 + (speed * 400);
+        ctx.moveTo(xBase + 50, h);
+        ctx.quadraticCurveTo(xBase + 150, h - height, xBase + 250, h);
+      }
+      ctx.fill();
+    }
+    
+    ctx.restore();
   }
 
   renderPlatforms(ctx: CanvasRenderingContext2D): void {

@@ -28,6 +28,10 @@ export class Player {
   // Eye glow
   eyeGlow: number = 0.8;
 
+  // Weight and Landing
+  private lastGrounded: boolean = true;
+  private landingAnim: number = 0;
+
   // Respawn
   respawnPos: Vector2;
 
@@ -50,22 +54,29 @@ export class Player {
       return;
     }
 
-    // Handle input
+    // Detect landing for weight effect
+    if (this.grounded && !this.lastGrounded) {
+      this.landingAnim = 0.15; // Brief landing "squash"
+    }
+    this.lastGrounded = this.grounded;
+    if (this.landingAnim > 0) this.landingAnim -= dt;
+
+    // Handle input - More deliberate, momentum-based
     const moveInput = (input.right ? 1 : 0) - (input.left ? 1 : 0);
 
     if (moveInput !== 0) {
       this.facing = moveInput;
-      const speed = this.isPushing ? PHYSICS.PLAYER_SPEED * 0.5 : PHYSICS.PLAYER_SPEED;
-      const accel = this.grounded ? 1200 : 800;
+      const speed = this.isPushing ? PHYSICS.PUSH_SPEED : PHYSICS.PLAYER_SPEED;
+      
+      // Slower acceleration for heavy feel
+      const accel = this.grounded ? 800 : 400;
 
-      if (this.grounded) {
-        this.vel.x += moveInput * accel * dt;
-        this.vel.x = Physics.clamp(this.vel.x, -speed, speed);
-      } else {
-        // Air control
-        this.vel.x += moveInput * accel * PHYSICS.PLAYER_AIR_CONTROL * dt;
-        this.vel.x = Physics.clamp(this.vel.x, -speed, speed);
-      }
+      this.vel.x += moveInput * accel * dt;
+      this.vel.x = Physics.clamp(this.vel.x, -speed, speed);
+    } else {
+      // Natural friction / deceleration
+      const friction = this.grounded ? PHYSICS.FRICTION : PHYSICS.AIR_FRICTION;
+      this.vel.x *= friction;
     }
 
     // Jump
@@ -207,6 +218,14 @@ export class Player {
     const y = this.pos.y - this.size.y;
 
     ctx.save();
+    
+    // Apply landing "squash" effect for weight
+    const squash = this.landingAnim > 0 ? 1 + Math.sin(this.landingAnim * 20) * 0.15 : 1;
+    const stretch = 1 / squash;
+    
+    ctx.translate(this.pos.x, this.pos.y);
+    ctx.scale(stretch, squash);
+    ctx.translate(-this.pos.x, -this.pos.y);
 
     if (this.image) {
       // Draw sprite image

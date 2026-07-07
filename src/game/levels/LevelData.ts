@@ -22,13 +22,19 @@ const generateLevel = (id: number): LevelData => {
     background: `/assets/bg-${theme}.jpg`,
     fogColor: '#050505',
     fogDensity: 0.3 + (id * 0.01),
-    gravity: 1800,
-    playerStart: { x: 100, y: 400 },
+    gravity: 2400,
+    playerStart: { x: 100, y: 500 },
     width: 4000 + (id * 500), // Very long stages
     height: 1000,
-    ambientParticles: theme === 'industrial' ? 'spark' : 'fog',
+    ambientParticles: theme === 'industrial' ? 'spark' : 'dust',
     exitDoor: { x: 3800 + (id * 500), y: 500 },
-    parallaxLayers: [{ image: `/assets/bg-${theme}.jpg`, speed: 0.05, opacity: 0.2 }],
+    parallaxLayers: [
+      { image: '', speed: 0.05, opacity: 0.4 },
+      { image: '', speed: 0.1, opacity: 0.5 },
+      { image: '', speed: 0.2, opacity: 0.7 },
+      { image: '', speed: 0.4, opacity: 0.9 },
+      { image: '', speed: 1.5, opacity: 1.0 }
+    ],
     platforms: [
       { id: `g1-${id}`, x: 0, y: 600, w: 600, h: 400, type: 'solid' },
       { id: `g2-${id}`, x: 800, y: 650, w: 1000, h: 400, type: 'solid' },

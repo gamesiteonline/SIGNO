@@ -167,17 +167,17 @@ export interface AudioState {
 }
 
 export const PHYSICS = {
-  GRAVITY: 1800,
-  TERMINAL_VELOCITY: 1200,
-  PLAYER_SPEED: 220,
-  PLAYER_JUMP: -580,
-  PLAYER_AIR_CONTROL: 0.7,
-  FRICTION: 0.85,
-  AIR_FRICTION: 0.95,
-  PUSH_SPEED: 120,
-  WATER_GRAVITY: 600,
-  WATER_JUMP: -350,
-  WATER_SPEED: 140,
+  GRAVITY: 2400, // Heavier gravity
+  TERMINAL_VELOCITY: 1500,
+  PLAYER_SPEED: 160, // Slower, deliberate movement
+  PLAYER_JUMP: -620, // Stronger jump to fight heavy gravity
+  PLAYER_AIR_CONTROL: 0.4, // Less air control = more momentum-based
+  FRICTION: 0.7, // More drag when stopping
+  AIR_FRICTION: 0.98, // Retain more momentum in air
+  PUSH_SPEED: 80, // Heavy pushing
+  WATER_GRAVITY: 800,
+  WATER_JUMP: -400,
+  WATER_SPEED: 100,
 } as const;
 
 export const TILE = {
