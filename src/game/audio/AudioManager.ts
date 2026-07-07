@@ -20,14 +20,17 @@ export class AudioManager {
   private audioBuffers: Map<string, AudioBuffer> = new Map();
 
   constructor() {
-    this.initAudio();
+    // Don't initialize in constructor to avoid browser blocking
   }
 
   private initAudio(): void {
     if (!this.audioCtx) {
-      this.audioCtx = new AudioContext();
+      const AudioContextClass = (window as any).AudioContext || (window as any).webkitAudioContext;
+      if (AudioContextClass) {
+        this.audioCtx = new AudioContextClass();
+      }
     }
-    if (this.audioCtx.state === 'suspended') {
+    if (this.audioCtx && this.audioCtx.state === 'suspended') {
       this.audioCtx.resume();
     }
   }

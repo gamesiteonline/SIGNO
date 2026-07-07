@@ -138,6 +138,7 @@ export class LightingEngine {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   update(dt: number, _playerPos: { x: number; y: number }): void {
     // Update flickering lights
     const time = performance.now() / 1000;

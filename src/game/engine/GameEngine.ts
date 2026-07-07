@@ -204,6 +204,11 @@ export class GameEngine {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  updatePuzzles(_dt: number): void {
+    // Basic puzzle logic
+  }
+
   checkHazardCollisions(): void {
     if (this.player.isDead) return;
     const playerRect = this.player.getCollisionRect();
@@ -229,9 +234,7 @@ export class GameEngine {
     }
   }
 
-  updatePuzzles(dt: number): void {
-    // Basic puzzle logic
-  }
+
 
   checkExit(): void {
     if (!this.currentLevelData) return;

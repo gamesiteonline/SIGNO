@@ -36,7 +36,7 @@ const Game: React.FC = () => {
   const [muted, setMuted] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showCredits, setShowCredits] = useState(false);
-  const [levelStartAnim, setLevelStartAnim] = useState(false);
+  const [_levelStartAnim, setLevelStartAnim] = useState(false);
   const [currentLevelName, setCurrentLevelName] = useState('');
   const [screen, setScreen] = useState<'splash' | 'title' | 'playing' | 'paused' | 'dead' | 'level-complete' | 'credits'>('splash');
   
@@ -71,9 +71,9 @@ const Game: React.FC = () => {
     engineRef.current = engine;
     audioRef.current = new AudioManager();
 
-    engine.onStateChange = (state) => {
+    engine.onStateChange = (state: GameState) => {
       setGameState({ ...state });
-      setScreen(state.screen as any);
+      setScreen(state.screen);
       if (state.screen === 'playing') {
         const level = LEVELS.find(l => l.id === state.currentLevel);
         if (level) {

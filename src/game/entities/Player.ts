@@ -1,7 +1,7 @@
 // SIGNO Player Entity
 // Developed by Fahad Mohamed
 
-import type { Vector2, Platform, PuzzleElement, InputState } from '../engine/Types';
+import type { Vector2, Platform, PuzzleElement, InputState, Camera } from '../engine/Types';
 import { PHYSICS } from '../engine/Types';
 import { Physics } from '../engine/Physics';
 
@@ -192,7 +192,7 @@ export class Player {
     };
   }
 
-  render(ctx: CanvasRenderingContext2D, _camera: { x: number; y: number }): void {
+  render(ctx: CanvasRenderingContext2D, _camera: Camera): void {
     // Render trail
     for (const t of this.trail) {
       ctx.fillStyle = `rgba(0, 0, 0, ${t.alpha})`;

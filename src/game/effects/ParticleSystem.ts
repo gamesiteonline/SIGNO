@@ -102,6 +102,7 @@ export class ParticleSystem {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   render(ctx: CanvasRenderingContext2D, _camera: Camera): void {
     ctx.save();
 
