@@ -57,8 +57,26 @@ export class ParticleSystem {
 
   update(dt: number, level?: LevelData): void {
     // Occasionally emit ambient dust
-    if (level && Math.random() < 0.1) {
+    if (level && Math.random() < 0.2) {
       this.emitAmbientDust(level);
+    }
+
+    // Add Rain (LIMBO Style)
+    if (level && (level.theme === 'forest' || level.theme === 'void')) {
+      for (let i = 0; i < 3; i++) {
+        this.emit({
+          x: Math.random() * level.width,
+          y: -100,
+          vx: -30 - Math.random() * 20,
+          vy: 600 + Math.random() * 200,
+          life: 2,
+          maxLife: 2,
+          size: 1,
+          color: 'rgba(255, 255, 255, 0.15)',
+          alpha: 0.1,
+          type: 'rain'
+        });
+      }
     }
 
     for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -121,6 +139,9 @@ export class ParticleSystem {
           p.vy += 50 * dt;
           p.vx *= 0.95;
           p.alpha = (p.life / p.maxLife) * 0.6;
+          break;
+        case 'rain':
+          // Rain falls fast and straight
           break;
       }
     }
@@ -186,6 +207,15 @@ export class ParticleSystem {
           ctx.beginPath();
           ctx.ellipse(p.x, p.y, p.size, p.size * 0.5, p.vx * 0.1, 0, Math.PI * 2);
           ctx.fill();
+          break;
+
+        case 'rain':
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + p.vx * 0.02, p.y + p.vy * 0.02);
+          ctx.stroke();
           break;
 
         default:

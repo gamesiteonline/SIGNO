@@ -126,7 +126,7 @@ export interface Particle {
   size: number;
   color: string;
   alpha: number;
-  type: 'dust' | 'fog' | 'spark' | 'water' | 'firefly' | 'death' | 'leaf';
+  type: 'dust' | 'fog' | 'spark' | 'water' | 'firefly' | 'death' | 'leaf' | 'rain';
 }
 
 export interface LightSource {

@@ -84,10 +84,16 @@ const Game: React.FC = () => {
     engine.onDeath = () => audioRef.current?.playDeath();
     engine.onCollectible = () => audioRef.current?.playCollect();
     
-    // Connect player audio
+    // Connect player audio & Screen Shake
     if (engine.player) {
-      engine.player.onJump = () => audioRef.current?.playJump();
-      engine.player.onLand = () => audioRef.current?.playLand();
+      engine.player.onJump = () => {
+        audioRef.current?.playJump();
+        engine.camera.shakeIntensity = 2; // Subtle jump shake
+      };
+      engine.player.onLand = () => {
+        audioRef.current?.playLand();
+        engine.camera.shakeIntensity = 8; // Heavy landing shake
+      };
     }
 
     engine.start();

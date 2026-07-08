@@ -273,7 +273,7 @@ export class GameEngine {
     if (this.player.isDead) return;
     this.player.die();
     this.state.deaths++;
-    this.camera.shakeIntensity = 15;
+    this.camera.shakeIntensity = 25; // Violent death shake
     this.onDeath?.();
   }
 
@@ -294,6 +294,14 @@ export class GameEngine {
     const lerpFactor = 1 - Math.pow(0.005, dt); // Smoother follow
     this.camera.x = Physics.lerp(this.camera.x, this.camera.targetX, lerpFactor);
     this.camera.y = Physics.lerp(this.camera.y, this.camera.targetY, lerpFactor);
+
+    // Apply Screen Shake
+    if (this.camera.shakeIntensity > 0) {
+      this.camera.x += (Math.random() - 0.5) * this.camera.shakeIntensity;
+      this.camera.y += (Math.random() - 0.5) * this.camera.shakeIntensity;
+      this.camera.shakeIntensity *= this.camera.shakeDecay;
+      if (this.camera.shakeIntensity < 0.1) this.camera.shakeIntensity = 0;
+    }
   }
 
   render(): void {
