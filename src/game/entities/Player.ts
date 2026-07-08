@@ -234,6 +234,18 @@ export class Player {
     ctx.translate(-this.pos.x, -this.pos.y);
 
     if (this.image) {
+      // Subtle rim light/halo for visibility in dark areas
+      const ex1 = this.pos.x + (5 * this.facing);
+      const ey1 = this.pos.y - 10;
+      
+      const glow = ctx.createRadialGradient(ex1, ey1, 0, ex1, ey1, 30);
+      glow.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(ex1, ey1, 30, 0, Math.PI * 2);
+      ctx.fill();
+
       // Draw sprite image
       ctx.translate(this.pos.x, this.pos.y - this.size.y / 2);
       if (this.facing < 0) {
@@ -246,6 +258,16 @@ export class Player {
         this.size.x + 16,
         this.size.y + 16
       );
+      ctx.restore();
+
+      // Ensure eyes are always visible even on the sprite path
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 255, 255, ${this.eyeGlow})`;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex1, ey1, 3, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     } else {
       // Fallback: draw silhouette
@@ -268,11 +290,34 @@ export class Player {
       ctx.lineTo(this.pos.x + 8, y + 4);
       ctx.fill();
 
-      // Legs (animated based on state)
+      // Procedural Legs - Limbo style (Spidery/Insectoid movement)
       ctx.fillStyle = '#000';
-      const legOffset = this.state === 'run' ? Math.sin(this.animFrame * 0.8) * 8 : 0;
-      ctx.fillRect(x + 6, this.pos.y - 14 + Math.abs(legOffset), 5, 14 - Math.abs(legOffset));
-      ctx.fillRect(x + this.size.x - 11, this.pos.y - 14 + Math.abs(legOffset), 5, 14 - Math.abs(legOffset));
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+
+      const renderLeg = (offsetX: number, phase: number) => {
+        const time = performance.now() / 1000;
+        const anim = this.state === 'run' ? Math.sin(time * 12 + phase) : 0;
+        const jumpOffset = this.state === 'jump' ? 10 : (this.state === 'fall' ? -5 : 0);
+        
+        const legX = this.pos.x + offsetX;
+        const legY = this.pos.y - 15;
+        
+        const footX = legX + (this.state === 'run' ? anim * 15 : 0);
+        const footY = this.pos.y + (this.state === 'run' ? -Math.abs(Math.cos(time * 12 + phase)) * 10 : 0) - jumpOffset;
+
+        ctx.beginPath();
+        ctx.moveTo(legX, legY);
+        // Knee
+        const kneeX = legX + (this.state === 'run' ? anim * 5 : 5 * this.facing);
+        const kneeY = legY + 10;
+        ctx.quadraticCurveTo(kneeX, kneeY, footX, footY);
+        ctx.stroke();
+      };
+
+      renderLeg(-6, 0);
+      renderLeg(6, Math.PI);
 
       // Arms
       const armSwing = this.state === 'run' ? Math.sin(this.animFrame * 0.8) * 10 : 0;

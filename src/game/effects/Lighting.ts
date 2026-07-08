@@ -5,7 +5,7 @@ import type { LightSource, LevelData } from '../engine/Types';
 
 export class LightingEngine {
   lights: LightSource[] = [];
-  ambientLight: number = 0.25; // Increased for visibility
+  ambientLight: number = 0.4; // Significantly increased for visibility
   fogColor: string = '#080808'; // Slightly lighter fog
   fogDensity: number = 0.25; // Less dense fog
   lightCanvas: HTMLCanvasElement | null = null;
@@ -24,7 +24,7 @@ export class LightingEngine {
 
     // Add ambient lights based on level theme
     if (level.theme === 'forest') {
-      this.ambientLight = 0.08;
+      this.ambientLight = 0.15;
       // Moonlight from above
       this.lights.push({
         x: level.width / 2,
@@ -48,7 +48,7 @@ export class LightingEngine {
         });
       }
     } else if (level.theme === 'industrial') {
-      this.ambientLight = 0.05;
+      this.ambientLight = 0.12;
       // Harsh overhead lights
       for (let i = 0; i < 6; i++) {
         this.lights.push({
@@ -74,7 +74,7 @@ export class LightingEngine {
         });
       }
     } else if (level.theme === 'cave') {
-      this.ambientLight = 0.03;
+      this.ambientLight = 0.1;
       // Bioluminescent glows
       for (let i = 0; i < 12; i++) {
         this.lights.push({
@@ -100,7 +100,7 @@ export class LightingEngine {
         });
       }
     } else if (level.theme === 'graveyard') {
-      this.ambientLight = 0.06;
+      this.ambientLight = 0.12;
       // Moonlight
       this.lights.push({
         x: level.width * 0.7,
@@ -124,7 +124,7 @@ export class LightingEngine {
         });
       }
     } else if (level.theme === 'void') {
-      this.ambientLight = 0.02;
+      this.ambientLight = 0.08;
       // Single harsh light
       this.lights.push({
         x: level.width / 2,

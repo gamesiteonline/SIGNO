@@ -1,5 +1,6 @@
-// SIGNO LIMBO-style Gesture Controller
-// Developed by Manus
+// SIGNO Professional Split-Screen Controller
+// Developed by Fahad Mohamed & Manus
+// Left: Movement | Right: Jump & Actions
 
 import type { InputState } from './Types';
 
@@ -7,12 +8,12 @@ export class GestureController {
   private input: InputState;
   private canvas: HTMLCanvasElement;
   
-  private touchStartPos: { x: number, y: number } | null = null;
-  private touchCurrentPos: { x: number, y: number } | null = null;
-  private lastTouchTime: number = 0;
-  private isSwiping: boolean = false;
-  private swipeThreshold: number = 30;
-  private tapThreshold: number = 200; // ms
+  // Tracking multiple touches
+  private leftTouchId: number | null = null;
+  private rightTouchId: number | null = null;
+  
+  private leftStartPos: { x: number, y: number } | null = null;
+  private rightStartPos: { x: number, y: number } | null = null;
 
   constructor(canvas: HTMLCanvasElement, input: InputState) {
     this.canvas = canvas;
@@ -21,85 +22,103 @@ export class GestureController {
   }
 
   private setupListeners(): void {
-    // Mouse events for desktop testing
-    this.canvas.addEventListener('mousedown', this.handleStart.bind(this));
-    window.addEventListener('mousemove', this.handleMove.bind(this));
-    window.addEventListener('mouseup', this.handleEnd.bind(this));
+    // Mouse fallback for desktop (Left half = Move, Right half = Jump)
+    this.canvas.addEventListener('mousedown', (e) => {
+      const isRightSide = e.clientX > window.innerWidth / 2;
+      if (isRightSide) {
+        this.input.jump = true;
+      } else {
+        this.leftStartPos = { x: e.clientX, y: e.clientY };
+      }
+    });
 
-    // Touch events for mobile
+    window.addEventListener('mousemove', (e) => {
+      if (this.leftStartPos) {
+        const dx = e.clientX - this.leftStartPos.x;
+        if (dx > 20) {
+          this.input.right = true;
+          this.input.left = false;
+        } else if (dx < -20) {
+          this.input.left = true;
+          this.input.right = false;
+        } else {
+          this.input.left = false;
+          this.input.right = false;
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.leftStartPos = null;
+      this.input.left = false;
+      this.input.right = false;
+      this.input.jump = false;
+    });
+
+    // Multi-touch for Mobile (Crucial for moving and jumping simultaneously)
     this.canvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
-      const touch = e.touches[0];
-      this.handleStart({ clientX: touch.clientX, clientY: touch.clientY } as MouseEvent);
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+        const isRightSide = touch.clientX > window.innerWidth / 2;
+
+        if (isRightSide && this.rightTouchId === null) {
+          this.rightTouchId = touch.identifier;
+          this.rightStartPos = { x: touch.clientX, y: touch.clientY };
+          this.input.jump = true;
+          this.input.action = true; // Also trigger action on tap
+          console.log('Right touch started at', this.rightStartPos);
+        } else if (!isRightSide && this.leftTouchId === null) {
+          this.leftTouchId = touch.identifier;
+          this.leftStartPos = { x: touch.clientX, y: touch.clientY };
+        }
+      }
     }, { passive: false });
 
     window.addEventListener('touchmove', (e) => {
       e.preventDefault();
-      const touch = e.touches[0];
-      this.handleMove({ clientX: touch.clientX, clientY: touch.clientY } as MouseEvent);
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+        
+        if (touch.identifier === this.leftTouchId && this.leftStartPos) {
+          const dx = touch.clientX - this.leftStartPos.x;
+          if (dx > 20) {
+            this.input.right = true;
+            this.input.left = false;
+          } else if (dx < -20) {
+            this.input.left = true;
+            this.input.right = false;
+          } else {
+            this.input.left = false;
+            this.input.right = false;
+          }
+        }
+      }
     }, { passive: false });
 
-    window.addEventListener('touchend', () => {
-      this.handleEnd();
-    }, { passive: false });
+    const handleTouchEnd = (e: TouchEvent) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+        if (touch.identifier === this.leftTouchId) {
+          this.leftTouchId = null;
+          this.leftStartPos = null;
+          this.input.left = false;
+          this.input.right = false;
+        } else if (touch.identifier === this.rightTouchId) {
+          this.rightTouchId = null;
+          this.rightStartPos = null;
+          this.input.jump = false;
+          this.input.action = false;
+        }
+      }
+    };
 
-    // Keyboard fallback
+    window.addEventListener('touchend', handleTouchEnd, { passive: false });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+    // Keyboard fallback remains
     window.addEventListener('keydown', this.handleKeyDown.bind(this));
     window.addEventListener('keyup', this.handleKeyUp.bind(this));
-  }
-
-  private handleStart(e: MouseEvent): void {
-    this.touchStartPos = { x: e.clientX, y: e.clientY };
-    this.touchCurrentPos = { x: e.clientX, y: e.clientY };
-    this.lastTouchTime = performance.now();
-    this.isSwiping = false;
-  }
-
-  private handleMove(e: MouseEvent): void {
-    if (!this.touchStartPos) return;
-    this.touchCurrentPos = { x: e.clientX, y: e.clientY };
-
-    const dx = this.touchCurrentPos.x - this.touchStartPos.x;
-    const dy = this.touchCurrentPos.y - this.touchStartPos.y;
-
-    // LIMBO Gesture Logic:
-    // 1. Horizontal distance determines movement.
-    // 2. Upward flick (dy < 0) triggers jump.
-    // 3. Staying still while holding triggers 'action' (push/pull).
-
-    if (Math.abs(dx) > this.swipeThreshold) {
-      this.isSwiping = true;
-      if (dx > 20) {
-        this.input.right = true;
-        this.input.left = false;
-      } else if (dx < -20) {
-        this.input.left = true;
-        this.input.right = false;
-      }
-    }
-
-    // Jump logic: Swipe up
-    if (dy < -this.swipeThreshold * 2) {
-      this.input.jump = true;
-    }
-  }
-
-  private handleEnd(): void {
-    const now = performance.now();
-    const duration = now - this.lastTouchTime;
-
-    // If it was a quick tap, trigger jump (alternative LIMBO style)
-    if (!this.isSwiping && duration < this.tapThreshold) {
-      this.input.jump = true;
-      setTimeout(() => { this.input.jump = false; }, 100);
-    }
-
-    this.touchStartPos = null;
-    this.touchCurrentPos = null;
-    this.input.left = false;
-    this.input.right = false;
-    this.input.jump = false;
-    this.input.action = false;
   }
 
   private handleKeyDown(e: KeyboardEvent): void {
@@ -124,13 +143,6 @@ export class GestureController {
   }
 
   update(): void {
-    // Action (push/pull) in LIMBO is often holding near an object
-    // For gestures, we can treat a long press without much movement as 'action'
-    if (this.touchStartPos && !this.isSwiping) {
-      const now = performance.now();
-      if (now - this.lastTouchTime > 300) {
-        this.input.action = true;
-      }
-    }
+    // Logic updated via listeners
   }
 }
