@@ -225,6 +225,13 @@ export class AudioManager {
     }
   }
 
+  update(): void {
+    if (this.currentTheme && !this.state.muted && Math.random() < 0.001) {
+      // Occasional atmospheric stinger
+      this.playSoundProcedural('land'); // Subtle thud
+    }
+  }
+
   destroy(): void {
     this.stopAmbient();
     if (this.audioCtx) {

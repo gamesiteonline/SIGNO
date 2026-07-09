@@ -84,6 +84,11 @@ const Game: React.FC = () => {
     engine.onDeath = () => audioRef.current?.playDeath();
     engine.onCollectible = () => audioRef.current?.playCollect();
     
+    // Periodically update audio for random stingers
+    const audioInterval = setInterval(() => {
+      audioRef.current?.update();
+    }, 1000);
+    
     // Connect player audio & Screen Shake
     if (engine.player) {
       engine.player.onJump = () => {
@@ -105,6 +110,7 @@ const Game: React.FC = () => {
 
     return () => {
       engine.stop();
+      clearInterval(audioInterval);
       audioRef.current?.destroy();
       window.removeEventListener('resize', handleResize);
     };

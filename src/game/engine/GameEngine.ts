@@ -218,6 +218,8 @@ export class GameEngine {
     this.updateCamera(dt);
     this.particles.update(dt, this.currentLevelData || undefined);
     this.lighting.update(dt, this.player.pos);
+    // Trigger any randomized audio updates
+    // (Note: AudioManager is handled in Game.tsx, but we could trigger it here if passed)
 
     if (this.player.isDead) {
       this.deathTimer += dt;
@@ -376,10 +378,27 @@ export class GameEngine {
 
 
   renderPlatforms(ctx: CanvasRenderingContext2D): void {
+    const time = performance.now() / 1000;
     for (const p of this.platforms) {
       // High contrast silhouette look
       ctx.fillStyle = '#050505';
       ctx.fillRect(p.x, p.y, p.w, p.h);
+
+      // Render Interactive Grass on top of platforms
+      if (p.h > 10) {
+        ctx.fillStyle = '#000';
+        for (let gx = p.x; gx < p.x + p.w; gx += 8) {
+          const distToPlayer = Math.abs(gx - this.player.pos.x);
+          const sway = Math.sin(time * 2 + gx * 0.1) * 3;
+          const interact = distToPlayer < 30 ? (gx - this.player.pos.x) * 0.5 : 0;
+          
+          ctx.beginPath();
+          ctx.moveTo(gx, p.y);
+          ctx.lineTo(gx + sway + interact, p.y - 12 - Math.sin(gx) * 5);
+          ctx.lineTo(gx + 4, p.y);
+          ctx.fill();
+        }
+      }
 
       // Subtle edge for definition
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
