@@ -31,10 +31,12 @@ export class Player {
   // Weight and Landing
   private lastGrounded: boolean = true;
   private landingAnim: number = 0;
+  private footstepTimer: number = 0;
 
   // Audio Callbacks
   onJump?: () => void;
   onLand?: () => void;
+  onFootstep?: () => void;
 
   // Respawn
   respawnPos: Vector2;
@@ -64,6 +66,17 @@ export class Player {
       this.onLand?.();
     }
     this.lastGrounded = this.grounded;
+
+    // Footstep audio trigger
+    if (this.grounded && Math.abs(this.vel.x) > 20) {
+      this.footstepTimer += dt * (Math.abs(this.vel.x) / 100);
+      if (this.footstepTimer > 0.5) {
+        this.onFootstep?.();
+        this.footstepTimer = 0;
+      }
+    } else {
+      this.footstepTimer = 0;
+    }
     if (this.landingAnim > 0) this.landingAnim -= dt;
 
     // Handle input - More deliberate, momentum-based

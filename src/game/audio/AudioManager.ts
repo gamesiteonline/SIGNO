@@ -70,6 +70,11 @@ export class AudioManager {
     this.playSound('/assets/sfx-land.wav', 0.6);
   }
 
+  playFootstep(): void {
+    // Subtle, muffled thud for walking
+    this.playSoundProcedural('land');
+  }
+
   playDeath(): void {
     this.playSound('/assets/sfx-death.wav', 0.8);
   }

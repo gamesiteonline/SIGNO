@@ -99,6 +99,9 @@ const Game: React.FC = () => {
         audioRef.current?.playLand();
         engine.camera.shakeIntensity = 8; // Heavy landing shake
       };
+      engine.player.onFootstep = () => {
+        audioRef.current?.playFootstep();
+      };
     }
 
     engine.start();
@@ -174,7 +177,11 @@ const Game: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-screen bg-black overflow-hidden select-none font-sans">
+    <div className={`relative w-full h-screen bg-black overflow-hidden select-none font-sans ${screen === 'playing' ? 'playing' : ''}`}>
+      {/* Cinematic Letterboxing */}
+      <div className="letterbox-top" />
+      <div className="letterbox-bottom" />
+
       {/* Orientation Warning */}
       <div className="orientation-warning">
         <RotateCcw className="rotate-icon text-white" />

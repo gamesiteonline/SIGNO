@@ -129,6 +129,25 @@ html {
   scrollbar-width: none;
 }
 
+/* Cinematic Letterboxing */
+.letterbox-top, .letterbox-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 10vh;
+  background: black;
+  z-index: 40;
+  transition: transform 1.5s ease-in-out;
+  pointer-events: none;
+}
+
+.letterbox-top { top: 0; transform: translateY(-100%); }
+.letterbox-bottom { bottom: 0; transform: translateY(100%); }
+
+.playing .letterbox-top, .playing .letterbox-bottom {
+  transform: translateY(0);
+}
+
 /* Orientation Lock */
 .orientation-warning {
   display: none;
