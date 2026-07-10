@@ -1,4 +1,4 @@
-# SIGNO - A LIMBO Tribute
+# SIGNO 
 
 SIGNO is an atmospheric 2D puzzle-platformer developed as a tribute to the minimalist, silhouette-based aesthetic of LIMBO. 
 
