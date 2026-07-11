@@ -177,7 +177,7 @@ const Game: React.FC = () => {
   };
 
   return (
-    <div className={`relative w-full h-screen bg-black overflow-hidden select-none font-sans ${screen === 'playing' ? 'playing' : ''}`}>
+    <div className={`relative w-full h-screen bg-black overflow-hidden select-none font-sans ${screen === 'playing' ? 'playing' : ''} ${screen === 'dead' ? 'dead' : ''}`}>
       {/* Cinematic Letterboxing */}
       <div className="letterbox-top" />
       <div className="letterbox-bottom" />

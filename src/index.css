@@ -148,6 +148,19 @@ html {
   transform: translateY(0);
 }
 
+/* Chromatic Aberration Death Effect */
+.dead .grain-overlay {
+  animation: chromatic-glitch 0.2s infinite;
+  opacity: 0.2;
+}
+
+@keyframes chromatic-glitch {
+  0% { filter: none; }
+  25% { filter: drop-shadow(2px 0 red) drop-shadow(-2px 0 blue); }
+  50% { filter: drop-shadow(-2px 0 red) drop-shadow(2px 0 blue); }
+  100% { filter: none; }
+}
+
 /* Orientation Lock */
 .orientation-warning {
   display: none;

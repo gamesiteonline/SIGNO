@@ -138,7 +138,9 @@ export class LightingEngine {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private lightningTimer: number = 0;
+  private lightningIntensity: number = 0;
+
   update(dt: number, _playerPos: { x: number; y: number }): void {
     // Update flickering lights
     const time = performance.now() / 1000;
@@ -149,6 +151,20 @@ export class LightingEngine {
         light.intensity = Math.max(0.05, light.intensity + flicker * dt);
       }
     }
+
+    // Lightning logic
+    this.lightningTimer -= dt;
+    if (this.lightningTimer <= 0) {
+      if (Math.random() < 0.005) { // Occasional flash
+        this.lightningIntensity = 0.6;
+        this.lightningTimer = 5 + Math.random() * 10;
+      }
+    }
+    this.lightningIntensity *= 0.9; // Decay
+    
+    // Add lightning to ambient
+    this.ambientLight = Math.max(0.08, Math.min(0.6, this.ambientLight + this.lightningIntensity));
+    if (this.lightningIntensity < 0.01) this.lightningIntensity = 0;
   }
 
   render(
